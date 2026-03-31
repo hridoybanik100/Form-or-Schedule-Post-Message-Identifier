@@ -1,0 +1,36 @@
+(function() {
+    console.clear();
+    console.log("🕵️ Universal postMessage Listener Active...");
+    console.log("------------------------------------------");
+
+    window.addEventListener("message", function(event) {
+        // 1. Basic Metadata
+        const origin = event.origin || "Unknown Origin";
+        let payload = event.data;
+
+        // 2. Try to parse if the data is a JSON string (common in form builders)
+        if (typeof payload === 'string') {
+            try {
+                const parsed = JSON.parse(payload);
+                payload = { _isJSON: true, content: parsed };
+            } catch (e) {
+                // Not JSON, keep as string
+            }
+        }
+
+        // 3. Structured Logging
+        console.group(`📩 Message from: ${origin}`);
+        console.log("%cOrigin:", "color: #007bff; font-weight: bold;", origin);
+        console.log("%cRaw Data:", "color: #28a745; font-weight: bold;", event.data);
+
+        if (payload && typeof payload === 'object') {
+            console.log("%cParsed Object:", "color: #fd7e14; font-weight: bold;", payload);
+
+            // Check for common customer data keys
+            const keys = Object.keys(payload._isJSON ? payload.content : payload).join(', ');
+            console.log("%cAvailable Keys:", "background: #333; color: #fff; padding: 2px 5px;", keys);
+        }
+
+        console.groupEnd();
+    }, false);
+})();
